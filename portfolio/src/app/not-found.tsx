@@ -1,25 +1,36 @@
-import Link from "next/link";
+import { TransitionLink } from "@/components/ScreenTransitionProvider";
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--paper)] px-6 text-center text-[var(--ink)]">
-      <p className="tabular text-xs font-medium tracking-[0.14em] text-[var(--ink-muted)] uppercase">
+    <main
+      id="main-content"
+      className="dark-surface flex min-h-[100dvh] flex-col items-center justify-center px-6 text-center"
+    >
+      <p className="tabular text-sm font-medium text-[var(--accent-lime)]">
         404
       </p>
-      <h1 className="font-display mt-3 text-[clamp(2.8rem,7vw,5rem)] leading-[0.95] tracking-[-0.02em]">
+      <h1 className="font-display mt-3 text-[clamp(3rem,8vw,5.75rem)] leading-[0.94] tracking-[-0.025em] text-[var(--bone)]">
         Page not found
       </h1>
-      <p className="mt-4 max-w-[44ch] text-sm leading-[1.6] text-[var(--ink-muted)]">
-        This frame isn&apos;t in the archive. Head back to the 3D welcome world
-        or explore the contact sheet.
+      <p className="mt-4 max-w-[44ch] text-base leading-[1.6] text-[var(--bone-muted)]">
+        That screen is not part of this portfolio. Head back to the orbital
+        entrance or jump straight into the spatial archive.
       </p>
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-        <Link href="/" className="ticket-btn">
-          Welcome World
-        </Link>
-        <Link href="/archive" className="ticket-btn-outline">
-          Open Archive
-        </Link>
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <TransitionLink
+          href="/archive"
+          transitionLabel="Archive"
+          className="ticket-cta"
+        >
+          <span className="ticket-cta-face">Enter archive</span>
+        </TransitionLink>
+        <TransitionLink
+          href="/"
+          transitionLabel="Rehan Khan"
+          className="floating-pill floating-pill-dark min-h-[48px] px-5"
+        >
+          Home
+        </TransitionLink>
       </div>
     </main>
   );

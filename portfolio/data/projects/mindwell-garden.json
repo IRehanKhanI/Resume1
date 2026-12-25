@@ -1,0 +1,92 @@
+{
+  "slug": "mindwell-garden",
+  "title": "MindWell Garden",
+  "summary": "A gamified mental wellness web app where students track daily moods, reflect in a private journal, book counseling, and grow a virtual garden.",
+  "disciplines": ["Web"],
+  "kind": "project",
+  "year": "2025",
+  "role": "Full-stack developer",
+  "stack": ["Python", "Django", "React", "JavaScript", "HTML5", "CSS3", "SQLite"],
+  "featured": true,
+  "plateTone": "light",
+  "layoutHint": "tall",
+  "problem": "Students often put off daily mental health check-ins when wellness tools feel clinical, cluttered, or disconnected from everyday routines.",
+  "solution": "MindWell Garden pairs quiet daily mood logging and a private reflection journal with a virtual garden that grows from completed self-care challenges, alongside confidential counseling booking.",
+  "architecture": [
+    "Django REST backend storing mood logs, journal entries, points, streaks, and counseling bookings in SQLite.",
+    "React frontend organizing overview metrics, daily challenges, garden plot state, and booking workflows into calm readable screens.",
+    "Activity-tagged mood check-ins feeding weekly trend views and unlockable garden milestones."
+  ],
+  "fieldNotes": [
+    "Keeping reward mechanics small and quiet (points, streaks, plant plots) prevented self-care from feeling noisy or stressful.",
+    "Crisis helpline access sits directly inside the counseling scheduler so urgent support never hides behind extra menus.",
+    "Chatbot and journal captures stay inside the detail gallery rather than the opening orbital globe to favor visual variety."
+  ],
+  "images": [
+    {
+      "src": "/images/mindwell/dashboard.webp",
+      "globeSrc": "/images/mindwell/dashboard-globe.webp",
+      "alt": "MindWell Garden wellness dashboard showing daily challenges and activity feed",
+      "caption": "Wellness overview, daily challenges, and recent activity feed",
+      "width": 1366,
+      "height": 1871,
+      "isPlaceholder": false,
+      "useInGlobe": true
+    },
+    {
+      "src": "/images/mindwell/garden.webp",
+      "globeSrc": "/images/mindwell/garden-globe.webp",
+      "alt": "MindWell Garden virtual garden plots unlocked through daily self-care points",
+      "caption": "Interactive virtual garden plots unlocked through daily care",
+      "width": 1366,
+      "height": 1645,
+      "isPlaceholder": false,
+      "useInGlobe": true
+    },
+    {
+      "src": "/images/mindwell/achievements.webp",
+      "alt": "MindWell Garden level progression, streaks, and unlockable milestones",
+      "caption": "Level progression, streaks, and unlockable milestones",
+      "width": 1366,
+      "height": 2595,
+      "isPlaceholder": false,
+      "useInGlobe": false
+    },
+    {
+      "src": "/images/mindwell/booking.webp",
+      "alt": "MindWell Garden confidential counseling scheduler and helpline access",
+      "caption": "Confidential counseling scheduler and crisis helpline access",
+      "width": 1366,
+      "height": 1661,
+      "isPlaceholder": false,
+      "useInGlobe": false
+    },
+    {
+      "src": "/images/mindwell/mood-tracker.webp",
+      "alt": "MindWell Garden daily mood tracker with activity tags and weekly trends",
+      "caption": "Daily mood tracker with activity tags and weekly trends",
+      "width": 1366,
+      "height": 1355,
+      "isPlaceholder": false,
+      "useInGlobe": false
+    },
+    {
+      "src": "/images/mindwell/journal.webp",
+      "alt": "MindWell Garden searchable reflection journal interface",
+      "caption": "Searchable reflection journal with point incentives",
+      "width": 1366,
+      "height": 999,
+      "isPlaceholder": false,
+      "useInGlobe": false
+    },
+    {
+      "src": "/images/mindwell/chatbot.webp",
+      "alt": "MindWell Garden conversational wellness assistant screen",
+      "caption": "Conversational mental wellness assistant interface",
+      "width": 1366,
+      "height": 887,
+      "isPlaceholder": false,
+      "useInGlobe": false
+    }
+  ]
+}

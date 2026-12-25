@@ -1,0 +1,38 @@
+{
+  "slug": "esp32-ir-range-study",
+  "title": "ESP32 Long-Range IR Transmitter",
+  "summary": "Bench note on boosting a 940nm IR LED driven by an ESP32 from 1 to 2 meters up to 10 to 15 meters using an NPN transistor stage.",
+  "disciplines": ["Notes", "IoT"],
+  "kind": "note",
+  "year": "2026",
+  "role": "Hardware study note",
+  "stack": ["ESP32", "940nm IR LED", "2N2222 / BC547 / S8050", "1 kΩ resistor", "10 to 22 Ω resistor"],
+  "featured": false,
+  "plateTone": "dark",
+  "layoutHint": "standard",
+  "problem": "Driving an IR LED directly from ESP32 GPIO 4 (3.3V, about 12 to 20 mA safe limit) through a 100 to 220 Ω resistor only reaches 1 to 2 meters, far short of commercial AC remotes pulsing at 150 to 400 mA+.",
+  "solution": "Add an NPN transistor driver (2N2222, BC547, S8050, or 2N3904) powered from the ESP32 5V VIN rail so GPIO 4 only switches ~3 mA into the base while 38 kHz bursts pulse the 940nm LED at ~150 to 250 mA across 10 to 15+ meters.",
+  "architecture": [
+    "NPN transistor switch with a 1 kΩ base resistor on GPIO 4 and a 10 to 22 Ω (1/4W or 1/2W) current-limiting resistor on the 5V rail.",
+    "Alternative pre-built option: high-power 38 kHz IR transmitter breakout module (VCC to 5V VIN, GND to GND, DAT/IN to GPIO 4).",
+    "Dual-LED flood array wiring two 940nm LEDs in series with a 10 Ω resistor, aiming one at the AC and one upward for wall bounce.",
+    "Wavelength check: 940nm matches TSOP38238 and VS1838B AC receivers; 850nm night-vision LEDs emit a faint red glow and lose roughly 60% of signal to bandpass filtering."
+  ],
+  "fieldNotes": [
+    "Because IR remote frames fire in short 38 kHz bursts, brief high peak current avoids overheating the LED while bouncing reliably off walls and ceilings.",
+    "If the emitter shows any visible red glow in a dark room, swap it for a verified 940nm diode before blaming transistor bias."
+  ],
+  "wiringDiagram": "       ESP32 5V (VIN / VBUS)\n              |\n              +--- [ 10 ohm to 22 ohm Resistor ]\n              |\n             _+_\n             | | IR LED Anode (+) [Long leg]\n             -+-\n              |  IR LED Cathode (-) [Short leg / Flat edge]\n              |\n       Collector (C)\n            +---+\nESP32       |   |  NPN Transistor (2N2222 / BC547 / S8050)\nGPIO 4 --[ 1k ohm ]--+ B |  Base (B)\n            |   |\n            +---+\n       Emitter (E)\n              |\n              +--- ESP32 GND",
+  "images": [
+    {
+      "src": "/images/esp32-ir-range-study/cover.webp",
+      "globeSrc": "/images/esp32-ir-range-study/globe.webp",
+      "alt": "Placeholder schematic plate for an ESP32 940nm IR LED NPN transistor driver circuit",
+      "caption": "Placeholder plate: 940nm NPN transistor driver schematic",
+      "width": 1200,
+      "height": 900,
+      "isPlaceholder": true,
+      "useInGlobe": true
+    }
+  ]
+}

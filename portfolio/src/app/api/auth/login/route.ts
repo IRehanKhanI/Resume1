@@ -5,6 +5,7 @@ import {
   createSessionToken,
   getSessionCookieOptions,
   isAdminConfigured,
+  isDevAdminEnabled,
   verifyPassword,
 } from "@/lib/auth";
 
@@ -13,9 +14,16 @@ const loginSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  if (!isDevAdminEnabled()) {
+    return NextResponse.json({ error: "Not found." }, { status: 404 });
+  }
+
   if (!isAdminConfigured()) {
     return NextResponse.json(
-      { error: "ADMIN_PASSWORD is not configured on the server." },
+      {
+        error:
+          "Set ADMIN_PASSWORD and ADMIN_SESSION_SECRET (32+ chars) in .env.local.",
+      },
       { status: 503 }
     );
   }
@@ -24,7 +32,10 @@ export async function POST(req: Request) {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request body." },
+      { status: 400 }
+    );
   }
 
   const parsed = loginSchema.safeParse(body);

@@ -1,0 +1,34 @@
+{
+  "slug": "autopartpro",
+  "title": "AutoPartPro",
+  "summary": "A React Native inventory and marketing studio mobile app helping auto parts shops track stock and generate shareable product posters.",
+  "disciplines": ["Web"],
+  "kind": "project",
+  "year": "2025",
+  "role": "Mobile developer",
+  "stack": ["React Native 0.82.1", "TypeScript", "react-native-view-shot", "react-native-image-picker", "react-native-fs", "react-native-share", "axios", "AsyncStorage"],
+  "featured": false,
+  "plateTone": "light",
+  "layoutHint": "standard",
+  "problem": "Auto parts shop owners juggle hundreds of small SKUs on paper while finding freelance graphic design too slow and costly for regular product offers.",
+  "solution": "AutoPartPro pairs a mobile parts inventory catalog with an inline Poster Creator that captures styled product offers and shares them straight to WhatsApp or social channels.",
+  "architecture": [
+    "React Native 0.82.1 and TypeScript app using axios REST calls and AsyncStorage for local persistence.",
+    "Poster generation powered by react-native-view-shot, react-native-image-picker, and react-native-linear-gradient.",
+    "Local file caching and sharing via react-native-fs and react-native-share with gesture-handler navigation."
+  ],
+  "fieldNotes": [
+    "Bundling stock tracking and poster export inside one flow cuts out copying prices and photos between separate apps."
+  ],
+  "images": [
+    {
+      "src": "/images/autopartpro/cover.webp",
+      "alt": "Placeholder poster card and inventory row diagram for AutoPartPro",
+      "caption": "Placeholder plate: poster layout and parts list concept",
+      "width": 1200,
+      "height": 900,
+      "isPlaceholder": true,
+      "useInGlobe": false
+    }
+  ]
+}

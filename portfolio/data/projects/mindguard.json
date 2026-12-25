@@ -1,0 +1,35 @@
+{
+  "slug": "mindguard",
+  "title": "MindGuard",
+  "summary": "A React Native Expo companion combining voice-tone stress risk check-ins with camera-based preliminary skin and wound checks.",
+  "disciplines": ["Web"],
+  "kind": "project",
+  "year": "2025",
+  "role": "Mobile developer",
+  "stack": ["React Native", "Expo", "expo-router", "expo-audio", "expo-speech", "Vision Camera", "Animated API"],
+  "featured": false,
+  "plateTone": "light",
+  "layoutHint": "tall",
+  "problem": "Mental health low points often happen outside clinic hours, and basic skin or wound questions usually stall while waiting for an appointment.",
+  "solution": "MindGuard provides a voice-capable companion (Jinx) that tags stress risk from text and spoken tone alongside a preliminary Vision Camera scan hitting a /health-detect/ endpoint.",
+  "architecture": [
+    "File-based navigation via expo-router with React Native Animated API driving the audio waveform.",
+    "Voice capture and playback using expo-audio and expo-speech for eyes-free check-ins.",
+    "ImagePicker and Vision Camera integration posting captures to /health-detect/ for model-assisted screening."
+  ],
+  "fieldNotes": [
+    "Supporting spoken input lowers friction when users are too tired to type long journal check-ins.",
+    "Health scan feedback stays framed as preliminary guidance on whether to consult a doctor."
+  ],
+  "images": [
+    {
+      "src": "/images/mindguard/cover.webp",
+      "alt": "Placeholder waveform bars representing MindGuard voice tone analysis",
+      "caption": "Placeholder plate: voice waveform analysis concept",
+      "width": 1200,
+      "height": 900,
+      "isPlaceholder": true,
+      "useInGlobe": false
+    }
+  ]
+}

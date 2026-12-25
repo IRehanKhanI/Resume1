@@ -1,47 +1,16 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import type { ArchiveScreen, ProjectItem } from "./types";
+import { z } from "zod";
+import type { Discipline, GlobePlate, ProjectRecord } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const PROJECTS_FILE = path.join(DATA_DIR, "projects.json");
+const PROJECTS_DIR = path.join(process.cwd(), "data", "projects");
 export const UPLOADS_DIR = path.join(process.cwd(), "public", "uploads");
 
-function normalizeProjectNumber(index: number): string {
-  return String(index + 1).padStart(2, "0");
-}
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export async function getProjects(): Promise<ProjectItem[]> {
-  try {
-    const raw = await fs.readFile(PROJECTS_FILE, "utf-8");
-    const parsed = JSON.parse(raw) as ProjectItem[];
-    if (!Array.isArray(parsed)) return [];
-    return parsed.map((project, idx) => ({
-      ...project,
-      number: normalizeProjectNumber(idx),
-    }));
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === "ENOENT") {
-      return [];
-    }
-    throw err;
-  }
-}
-
-export async function getProjectById(id: string): Promise<ProjectItem | null> {
-  const projects = await getProjects();
-  return projects.find((p) => p.id === id || p.slug === id) ?? null;
-}
-
-async function writeProjects(projects: ProjectItem[]): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  const numbered = projects.map((p, idx) => ({
-    ...p,
-    number: normalizeProjectNumber(idx),
-  }));
-  const tmpPath = path.join(DATA_DIR, `projects.${crypto.randomUUID()}.tmp`);
-  await fs.writeFile(tmpPath, JSON.stringify(numbered, null, 2), "utf-8");
-  await fs.rename(tmpPath, PROJECTS_FILE);
+export function isValidSlug(value: string): boolean {
+  return value.length >= 2 && value.length <= 72 && SLUG_RE.test(value);
 }
 
 export function slugify(value: string): string {
@@ -50,56 +19,213 @@ export function slugify(value: string): string {
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
+    .slice(0, 64);
+}
+
+const disciplineSchema = z.enum(["3D", "IoT", "Web", "Notes"]);
+
+const safeUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((val) => {
+    if (!val) return true;
+    if (val.startsWith("/") && !val.startsWith("//")) return true;
+    try {
+      const parsed = new URL(val);
+      return parsed.protocol === "https:" || parsed.protocol === "http:";
+    } catch {
+      return false;
+    }
+  }, "URL must be relative or use http:// or https://");
+
+export const projectImageSchema = z.object({
+  src: safeUrlSchema.refine((v) => v.length > 0, "Image src is required"),
+  globeSrc: safeUrlSchema.optional(),
+  alt: z.string().trim().min(2).max(240),
+  caption: z.string().trim().min(1).max(240),
+  width: z.number().int().positive().max(10000),
+  height: z.number().int().positive().max(10000),
+  isPlaceholder: z.boolean(),
+  useInGlobe: z.boolean(),
+});
+
+export const projectRecordSchema = z.object({
+  slug: z.string().refine(isValidSlug, "Slug must be lowercase kebab-case"),
+  title: z.string().trim().min(2).max(96),
+  summary: z.string().trim().min(10).max(480),
+  disciplines: z.array(disciplineSchema).min(1).max(4),
+  kind: z.enum(["project", "note"]),
+  year: z.string().trim().regex(/^\d{4}$/, "Year must be 4 digits"),
+  role: z.string().trim().min(2).max(80),
+  stack: z.array(z.string().trim().min(1).max(48)).min(1).max(20),
+  featured: z.boolean(),
+  plateTone: z.enum(["dark", "light"]),
+  layoutHint: z.enum(["wide", "tall", "standard"]),
+  problem: z.string().trim().min(1).max(2000),
+  solution: z.string().trim().min(1).max(2000),
+  architecture: z.array(z.string().trim().min(1).max(320)).max(12),
+  fieldNotes: z.array(z.string().trim().min(1).max(480)).max(12),
+  wiringDiagram: z.string().max(4000).optional(),
+  modelUrl: safeUrlSchema.optional(),
+  liveUrl: safeUrlSchema.optional(),
+  repoUrl: safeUrlSchema.optional(),
+  images: z.array(projectImageSchema).min(1).max(24),
+});
+
+function sortProjects(records: ProjectRecord[]): ProjectRecord[] {
+  const priorityOrder = [
+    "mindwell-garden",
+    "rentify",
+    "smart-room-occupancy",
+    "flood-vision",
+    "esp32-ir-range-study",
+    "ai-learning-experiments",
+    "udaan",
+    "trace",
+    "rise",
+    "coop-gig-platform",
+    "autopartpro",
+    "mindguard",
+    "scrapnow",
+    "smart-attendance",
+  ];
+  const rank = new Map(priorityOrder.map((slug, idx) => [slug, idx]));
+
+  return [...records].sort((a, b) => {
+    if (a.featured !== b.featured) return a.featured ? -1 : 1;
+    const ra = rank.get(a.slug) ?? 999;
+    const rb = rank.get(b.slug) ?? 999;
+    if (ra !== rb) return ra - rb;
+    return a.title.localeCompare(b.title);
+  });
+}
+
+function getRecordPath(slug: string): string {
+  if (!isValidSlug(slug)) {
+    throw new Error("Invalid project slug.");
+  }
+  const resolved = path.resolve(PROJECTS_DIR, `${slug}.json`);
+  const base = path.resolve(PROJECTS_DIR) + path.sep;
+  if (!resolved.startsWith(base)) {
+    throw new Error("Invalid project path.");
+  }
+  return resolved;
+}
+
+export async function getProjects(): Promise<ProjectRecord[]> {
+  let entries: string[];
+  try {
+    entries = await fs.readdir(PROJECTS_DIR);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+      return [];
+    }
+    throw err;
+  }
+
+  const jsonFiles = entries.filter((name) => name.endsWith(".json")).sort();
+  const records: ProjectRecord[] = [];
+
+  for (const filename of jsonFiles) {
+    const filePath = path.join(PROJECTS_DIR, filename);
+    const raw = await fs.readFile(filePath, "utf-8");
+    const parsed = projectRecordSchema.parse(JSON.parse(raw));
+    records.push(parsed);
+  }
+
+  return sortProjects(records);
+}
+
+export async function getProjectBySlug(
+  slug: string
+): Promise<ProjectRecord | null> {
+  if (!isValidSlug(slug)) return null;
+  try {
+    const raw = await fs.readFile(getRecordPath(slug), "utf-8");
+    return projectRecordSchema.parse(JSON.parse(raw));
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+      return null;
+    }
+    throw err;
+  }
+}
+
+async function writeProjectFile(record: ProjectRecord): Promise<void> {
+  const validated = projectRecordSchema.parse(record);
+  await fs.mkdir(PROJECTS_DIR, { recursive: true });
+  const targetPath = getRecordPath(validated.slug);
+  const tmpPath = path.join(
+    PROJECTS_DIR,
+    `.${validated.slug}.${crypto.randomUUID()}.tmp`
+  );
+  await fs.writeFile(
+    tmpPath,
+    `${JSON.stringify(validated, null, 2)}\n`,
+    "utf-8"
+  );
+  await fs.rename(tmpPath, targetPath);
 }
 
 export async function createProject(
-  input: Omit<ProjectItem, "id" | "slug" | "number" | "createdAt">
-): Promise<ProjectItem> {
-  const projects = await getProjects();
-  const baseSlug = slugify(input.title) || "project";
+  input: Omit<ProjectRecord, "slug"> & { slug?: string }
+): Promise<ProjectRecord> {
+  const baseSlug = slugify(input.slug || input.title) || "project";
   let slug = baseSlug;
   let suffix = 2;
-  while (projects.some((p) => p.slug === slug || p.id === slug)) {
+  while (await getProjectBySlug(slug)) {
     slug = `${baseSlug}-${suffix}`;
     suffix += 1;
   }
 
-  const nextProject: ProjectItem = {
+  const record: ProjectRecord = projectRecordSchema.parse({
     ...input,
-    id: slug,
     slug,
-    number: normalizeProjectNumber(projects.length),
-    createdAt: new Date().toISOString(),
-  };
-
-  await writeProjects([...projects, nextProject]);
-  return nextProject;
+  });
+  await writeProjectFile(record);
+  return record;
 }
 
-export async function deleteProject(id: string): Promise<ProjectItem | null> {
-  const projects = await getProjects();
-  const target = projects.find((p) => p.id === id);
+export async function updateProject(
+  slug: string,
+  patch: Partial<Omit<ProjectRecord, "slug">>
+): Promise<ProjectRecord | null> {
+  const existing = await getProjectBySlug(slug);
+  if (!existing) return null;
+
+  const updated = projectRecordSchema.parse({
+    ...existing,
+    ...patch,
+    slug: existing.slug,
+  });
+  await writeProjectFile(updated);
+  return updated;
+}
+
+export async function deleteProject(
+  slug: string
+): Promise<ProjectRecord | null> {
+  const target = await getProjectBySlug(slug);
   if (!target) return null;
 
-  const remaining = projects.filter((p) => p.id !== id);
-  await writeProjects(remaining);
+  await fs.unlink(getRecordPath(slug));
 
-  // Clean up any user-uploaded files exclusively referenced by this project
+  const remaining = await getProjects();
   const referencedElsewhere = new Set(
-    remaining.flatMap((p) => [p.coverImage, ...p.screenshots.map((s) => s.src)])
+    remaining.flatMap((p) =>
+      p.images.flatMap((img) => [img.src, img.globeSrc].filter(Boolean) as string[])
+    )
   );
-  const candidateUrls = new Set([
-    target.coverImage,
-    ...target.screenshots.map((s) => s.src),
-  ]);
+  const candidateUrls = new Set(
+    target.images.flatMap((img) => [img.src, img.globeSrc].filter(Boolean) as string[])
+  );
 
   for (const url of candidateUrls) {
     if (url.startsWith("/api/uploads/") && !referencedElsewhere.has(url)) {
       const filename = path.basename(url);
-      if (/^[a-zA-Z0-9._-]+$/.test(filename)) {
-        const filePath = path.join(UPLOADS_DIR, filename);
-        await fs.unlink(filePath).catch(() => undefined);
+      if (/^[a-zA-Z0-9._-]+$/.test(filename) && !filename.includes("..")) {
+        await fs.unlink(path.join(UPLOADS_DIR, filename)).catch(() => undefined);
       }
     }
   }
@@ -107,99 +233,23 @@ export async function deleteProject(id: string): Promise<ProjectItem | null> {
   return target;
 }
 
-/** Deterministic spatial contact-sheet slots arranged with clean breathing room (zero overlap). */
-const CANVAS_SLOTS = [
-  // Row 1 (4 frames across 1480px width with generous gutters)
-  { left: 48, top: 44, width: 292, height: 224, focal: true },
-  { left: 392, top: 68, width: 296, height: 222, focal: true },
-  { left: 744, top: 38, width: 312, height: 230, focal: true },
-  { left: 1112, top: 64, width: 312, height: 226, focal: false },
-
-  // Row 2 (4 frames slightly staggered vertically like a hand-laid table)
-  { left: 78, top: 332, width: 300, height: 220, focal: true },
-  { left: 432, top: 348, width: 316, height: 232, focal: true },
-  { left: 800, top: 326, width: 296, height: 220, focal: true },
-  { left: 1146, top: 344, width: 286, height: 224, focal: true },
-
-  // Row 3 (4 frames)
-  { left: 44, top: 616, width: 300, height: 214, focal: false },
-  { left: 398, top: 628, width: 312, height: 220, focal: true },
-  { left: 766, top: 610, width: 296, height: 216, focal: false },
-  { left: 1116, top: 626, width: 312, height: 216, focal: false },
-
-  // Row 4 (for 13-16 screens — clean balanced bottom strip)
-  { left: 96, top: 888, width: 286, height: 204, focal: false },
-  { left: 436, top: 902, width: 292, height: 204, focal: false },
-  { left: 782, top: 886, width: 290, height: 204, focal: false },
-  { left: 1122, top: 896, width: 282, height: 200, focal: false },
-];
-
-export function buildArchiveScreens(projects: ProjectItem[]): ArchiveScreen[] {
-  const flat: Omit<ArchiveScreen, "pos" | "focal">[] = [];
-
+export function buildGlobePlates(projects: ProjectRecord[]): GlobePlate[] {
+  const plates: GlobePlate[] = [];
   for (const project of projects) {
-    const shots =
-      project.screenshots.length > 0
-        ? project.screenshots
-        : [
-            {
-              src: project.coverImage,
-              caption: project.title,
-              aspect: "landscape" as const,
-            },
-          ];
-
-    shots.forEach((shot, i) => {
-      flat.push({
-        id: `${project.id}-${i + 1}`,
-        projectId: project.id,
-        projectNumber: project.number,
-        projectTitle: project.title,
-        category: project.category,
-        year: project.year,
-        src: shot.src,
-        caption: shot.caption,
-        aspect: shot.aspect,
+    project.images.forEach((img, index) => {
+      if (!img.useInGlobe) return;
+      plates.push({
+        id: `${project.slug}-globe-${index + 1}`,
+        slug: project.slug,
+        title: project.title,
+        disciplines: project.disciplines,
+        src: img.globeSrc || img.src,
+        alt: img.alt,
+        isPlaceholder: img.isPlaceholder,
       });
     });
   }
-
-  // Interleave shots across projects so the spatial contact sheet feels balanced
-  const grouped = new Map<string, typeof flat>();
-  for (const item of flat) {
-    const bucket = grouped.get(item.projectId) ?? [];
-    bucket.push(item);
-    grouped.set(item.projectId, bucket);
-  }
-  const interleaved: typeof flat = [];
-  let added = true;
-  let round = 0;
-  while (added) {
-    added = false;
-    for (const bucket of grouped.values()) {
-      if (bucket[round]) {
-        interleaved.push(bucket[round]);
-        added = true;
-      }
-    }
-    round += 1;
-  }
-
-  return interleaved.map((item, idx) => {
-    const base = CANVAS_SLOTS[idx % CANVAS_SLOTS.length];
-    const page = Math.floor(idx / CANVAS_SLOTS.length);
-    const offsetX = page === 0 ? 0 : (page % 2 === 0 ? 24 : -24);
-    const offsetY = page * 1140;
-
-    return {
-      ...item,
-      focal: base.focal || idx < 8,
-      pos: {
-        left: Math.max(24, Math.min(1148, base.left + offsetX)),
-        top: Math.max(24, base.top + offsetY),
-        width: base.width,
-        height: base.height,
-      },
-    };
-  });
+  return plates;
 }
+
+export const ALL_DISCIPLINES: Discipline[] = ["3D", "IoT", "Web", "Notes"];

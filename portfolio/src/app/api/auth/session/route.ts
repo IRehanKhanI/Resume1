@@ -1,9 +1,17 @@
 import { NextResponse } from "next/server";
-import { isAdminConfigured, isAuthenticatedAdmin } from "@/lib/auth";
+import {
+  isAdminConfigured,
+  isAuthenticatedAdmin,
+  isDevAdminEnabled,
+} from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  if (!isDevAdminEnabled()) {
+    return NextResponse.json({ error: "Not found." }, { status: 404 });
+  }
+
   const authenticated = await isAuthenticatedAdmin();
   return NextResponse.json({
     authenticated,

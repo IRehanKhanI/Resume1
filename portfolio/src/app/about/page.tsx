@@ -1,23 +1,37 @@
 import type { Metadata } from "next";
-import { isAuthenticatedAdmin } from "@/lib/auth";
 import { getProjects } from "@/lib/projects-store";
-import AboutScreenClient from "@/components/AboutScreenClient";
+import { SITE_PROFILE } from "@/lib/site-profile";
+import type { Discipline } from "@/lib/types";
+import AboutClient from "@/components/AboutClient";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 export const metadata: Metadata = {
-  title: "About & Contact — Rehan Khan",
+  title: "About: Rehan Khan",
   description:
-    "Background, full-stack technical skills, and contact information for Rehan Khan.",
+    "About Rehan Khan, contact details, and discipline index for 3D interfaces, ESP32 hardware, web apps, and field notes.",
 };
 
 export default async function AboutPage() {
-  const [projects, isAdmin] = await Promise.all([
-    getProjects(),
-    isAuthenticatedAdmin(),
-  ]);
+  const projects = await getProjects();
+  const disciplineCounts: Record<Discipline, number> = {
+    "3D": 0,
+    IoT: 0,
+    Web: 0,
+    Notes: 0,
+  };
+
+  for (const project of projects) {
+    for (const d of project.disciplines) {
+      disciplineCounts[d] += 1;
+    }
+  }
 
   return (
-    <AboutScreenClient projectCount={projects.length} isAdmin={isAdmin} />
+    <AboutClient
+      profile={SITE_PROFILE}
+      disciplineCounts={disciplineCounts}
+      totalCount={projects.length}
+    />
   );
 }

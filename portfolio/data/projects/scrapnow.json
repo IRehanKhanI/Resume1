@@ -1,0 +1,35 @@
+{
+  "slug": "scrapnow",
+  "title": "ScrapNow",
+  "summary": "A Flutter and Firebase marketplace connecting households with scrap collectors using reverse geocoding, 5 kg minimum checks, and 9 AM to 6 PM pickup windows.",
+  "disciplines": ["Web"],
+  "kind": "project",
+  "year": "2025",
+  "role": "Mobile developer",
+  "stack": ["Flutter", "Firebase Auth", "Firestore", "FCM", "Cloud Functions", "flutter_riverpod", "Geolocator", "Nominatim API"],
+  "featured": false,
+  "plateTone": "light",
+  "layoutHint": "standard",
+  "problem": "Unscheduled street scrap collection leaves households waiting unpredictably and gives collectors inconsistent pickup routes and opaque rates.",
+  "solution": "ScrapNow publishes material rates, validates pickup weight and operating hours server-side, detects addresses automatically, and broadcasts bookings via role-based push topics.",
+  "architecture": [
+    "Flutter (>= 3.0) structured in MVVM feature modules with flutter_riverpod StateNotifier state management.",
+    "Firebase Auth, Firestore, Cloud Functions, and FCM topic subscriptions (role_seller, role_client).",
+    "Geolocator paired with Nominatim reverse geocoding to turn coordinates into readable street addresses.",
+    "BookingService enforcing a 5 kg minimum threshold and 9 AM to 6 PM operating hours using server timestamps."
+  ],
+  "fieldNotes": [
+    "Moving weight and operating-hour validation into BookingService with server timestamps prevented spoofed off-hours pickup bookings."
+  ],
+  "images": [
+    {
+      "src": "/images/scrapnow/cover.webp",
+      "alt": "Placeholder route map diagram illustrating ScrapNow scheduled pickup path",
+      "caption": "Placeholder plate: scheduled pickup route diagram",
+      "width": 1200,
+      "height": 900,
+      "isPlaceholder": true,
+      "useInGlobe": false
+    }
+  ]
+}

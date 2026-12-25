@@ -1,21 +1,16 @@
-import { isAuthenticatedAdmin } from "@/lib/auth";
-import { buildArchiveScreens, getProjects } from "@/lib/projects-store";
-import ArchiveScreenClient from "@/components/ArchiveScreenClient";
+import type { Metadata } from "next";
+import { getProjects } from "@/lib/projects-store";
+import SpatialArchive from "@/components/SpatialArchive";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+
+export const metadata: Metadata = {
+  title: "Archive: Rehan Khan",
+  description:
+    "Interactive spatial contact-sheet archive of 3D interfaces, ESP32 IoT builds, web and mobile apps, and bench notes.",
+};
 
 export default async function ArchivePage() {
-  const [projects, isAdmin] = await Promise.all([
-    getProjects(),
-    isAuthenticatedAdmin(),
-  ]);
-  const screens = buildArchiveScreens(projects);
-
-  return (
-    <ArchiveScreenClient
-      initialProjects={projects}
-      initialScreens={screens}
-      isAdmin={isAdmin}
-    />
-  );
+  const projects = await getProjects();
+  return <SpatialArchive projects={projects} />;
 }

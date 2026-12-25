@@ -1,0 +1,37 @@
+{
+  "slug": "ai-learning-experiments",
+  "title": "AI Learning and Experiments",
+  "summary": "A study workspace covering Retrieval-Augmented Generation from scratch, FAISS similarity search, LangChain tool-using agents, and multi-model orchestration.",
+  "disciplines": ["Notes", "Web"],
+  "kind": "note",
+  "year": "2026",
+  "role": "Research notes and prototypes",
+  "stack": ["Python", "LangChain", "FAISS", "PyTorch", "TensorFlow", "Google Gemini", "Ollama"],
+  "featured": false,
+  "plateTone": "light",
+  "layoutHint": "standard",
+  "problem": "High-level wrapper tutorials hide how embeddings, chunking, vector retrieval, and tool-calling agents actually behave when context gets noisy.",
+  "solution": "Separate small notebooks and scripts test each layer directly: building RAG without heavy abstractions, wiring kb_search and create_retriever_tool inside LangChain agents, and comparing hosted and local models.",
+  "architecture": [
+    "LangChain agent experiment exposing kb_search through create_retriever_tool over local documents.",
+    "RAG from scratch project exploring chunking, embeddings, and FAISS similarity search directly.",
+    "Multi-model test runs spanning gemini-3-flash, qwen2.5 via Ollama, and gemini-embedding-2.",
+    "Foundation folders covering ML classification and regression alongside generative text-to-video and fine-tuning studies."
+  ],
+  "fieldNotes": [
+    "Testing retrieval independently from prompt wording made it obvious when bad answers came from chunk boundaries rather than the LLM.",
+    "Running qwen2.5 locally through Ollama beside gemini-3-flash helped separate model limits from latency and prompt shape."
+  ],
+  "images": [
+    {
+      "src": "/images/ai-learning-experiments/cover.webp",
+      "globeSrc": "/images/ai-learning-experiments/globe.webp",
+      "alt": "Placeholder embedding lattice diagram illustrating vector nearest-neighbor retrieval",
+      "caption": "Placeholder plate: vector retrieval lattice diagram",
+      "width": 1200,
+      "height": 900,
+      "isPlaceholder": true,
+      "useInGlobe": true
+    }
+  ]
+}

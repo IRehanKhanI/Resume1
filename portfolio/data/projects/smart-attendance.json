@@ -1,0 +1,34 @@
+{
+  "slug": "smart-attendance",
+  "title": "Smart Attendance",
+  "summary": "A lightweight QR-based attendance portal replacing paper clipboards with instant presence logging, live percentage calculations, and low-attendance alerts.",
+  "disciplines": ["Web"],
+  "kind": "project",
+  "year": "2024",
+  "role": "Frontend developer",
+  "stack": ["HTML5", "CSS3", "JavaScript", "Bootstrap 5.3", "QR Verification"],
+  "featured": false,
+  "plateTone": "light",
+  "layoutHint": "standard",
+  "problem": "Paper attendance logs eat into class or shift time, invite buddy punching and transcription errors, and hide percentage trends from attendees.",
+  "solution": "Smart Attendance swaps clipboards for QR-verified check-ins, real-time DOM percentage updates, transparent personal trend views, and alerts when attendance drops below threshold.",
+  "architecture": [
+    "Vanilla JavaScript, HTML5, CSS3, and Bootstrap 5.3 interface with zero heavy build step.",
+    "QR verification check-in flow confirming physical presence during group logging.",
+    "Dynamic DOM calculation displaying weekly and monthly attendance percentages immediately."
+  ],
+  "fieldNotes": [
+    "Showing attendance percentages directly to students encourages consistency instead of keeping records hidden behind supervisors."
+  ],
+  "images": [
+    {
+      "src": "/images/smart-attendance/cover.webp",
+      "alt": "Placeholder geometric QR-inspired matrix representing Smart Attendance check-in",
+      "caption": "Placeholder plate: QR presence verification matrix",
+      "width": 1200,
+      "height": 900,
+      "isPlaceholder": true,
+      "useInGlobe": false
+    }
+  ]
+}

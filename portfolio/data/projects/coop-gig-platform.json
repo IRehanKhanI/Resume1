@@ -1,0 +1,34 @@
+{
+  "slug": "coop-gig-platform",
+  "title": "Cooperative Gig Services Platform",
+  "summary": "A community marketplace for household services (Problem Statement ID 26089, Team 13) connecting households with verified local workers through bidding and cooperatives.",
+  "disciplines": ["Web"],
+  "kind": "project",
+  "year": "2026",
+  "role": "Team 13 developer",
+  "stack": ["React Native Expo", "Django REST", "SQLite", "WhatsApp Web Services", "DigiLocker", "QR Tracking"],
+  "featured": false,
+  "plateTone": "light",
+  "layoutHint": "standard",
+  "problem": "Households struggle to find reliable local service workers while independent gig workers face irregular jobs and opaque pricing.",
+  "solution": "Built for Problem Statement ID 26089 (Team 13), the platform matches requests with local workers and registered cooperatives, adds DigiLocker credential verification, supports bidding for transparent pricing, and tracks completed work via QR codes.",
+  "architecture": [
+    "React Native Expo mobile app for customers, gig workers, and cooperative discovery.",
+    "Django REST backend backed by SQLite with WhatsApp web services for messaging workflows.",
+    "DigiLocker verification layer and QR-based work tracking paired with digital ratings."
+  ],
+  "fieldNotes": [
+    "Giving workers the ability to respond to open requests with their own bids balances earnings transparency alongside customer choice."
+  ],
+  "images": [
+    {
+      "src": "/images/coop-gig-platform/cover.webp",
+      "alt": "Placeholder hub-and-spoke diagram representing cooperative local service matching",
+      "caption": "Placeholder plate: cooperative hub-and-spoke matching concept",
+      "width": 1200,
+      "height": 900,
+      "isPlaceholder": true,
+      "useInGlobe": false
+    }
+  ]
+}

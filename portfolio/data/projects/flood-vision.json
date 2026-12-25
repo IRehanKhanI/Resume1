@@ -1,0 +1,37 @@
+{
+  "slug": "flood-vision",
+  "title": "Flood Vision",
+  "summary": "A community flood-level map combining ESP32 HC-SR04 ultrasonic sensor feeds, photo validation via Gemini Vision, and MQTT pipelines for safer commuting.",
+  "disciplines": ["IoT", "Web"],
+  "kind": "project",
+  "year": "2026",
+  "role": "Hardware and frontend builder",
+  "stack": ["ESP32", "HC-SR04", "C++", "React", "TypeScript", "Vite", "Tailwind CSS", "Zustand", "Gemini Vision", "MQTT"],
+  "featured": true,
+  "plateTone": "dark",
+  "layoutHint": "standard",
+  "problem": "During heavy rain, official flood reports lag behind street conditions, leaving commuters with no clear signal on which hyperlocal roads are underwater.",
+  "solution": "Flood Vision brings ultrasonic sensor readings from street-level ESP32 nodes together with citizen photos checked through Gemini Vision so drivers can inspect hotspots, plan drier routes, and report flooding.",
+  "architecture": [
+    "ESP32 microcontrollers running C++ firmware with HC-SR04 ultrasonic sensors for continuous water-depth acquisition.",
+    "MQTT stream pipeline feeding simulated live chart updates during development.",
+    "React, TypeScript, Vite, Tailwind CSS, and Zustand frontend displaying hotspot status, rerouting flows, and community submissions.",
+    "Gemini Vision API validation step checking user-uploaded photos for flood presence and estimated depth."
+  ],
+  "fieldNotes": [
+    "Pairing physical ultrasonic readings with photo validation reduces guesswork from single-source citizen reports.",
+    "Placeholder contour plate shown here until live sensor dashboard and hardware bench photos are uploaded."
+  ],
+  "images": [
+    {
+      "src": "/images/flood-vision/cover.webp",
+      "globeSrc": "/images/flood-vision/globe.webp",
+      "alt": "Placeholder contour plate representing three flood sensor nodes",
+      "caption": "Placeholder plate: ultrasonic sensor contour concept",
+      "width": 1200,
+      "height": 900,
+      "isPlaceholder": true,
+      "useInGlobe": true
+    }
+  ]
+}

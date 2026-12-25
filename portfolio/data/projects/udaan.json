@@ -1,0 +1,37 @@
+{
+  "slug": "udaan",
+  "title": "UDAAN Flight Plan and Market Radar",
+  "summary": "A connected planning app pairing React 19 and Django REST 5.2 with a four-mode workspace (Mind Map, Flow Map, Market Radar, Gantt) and AI replan diffs.",
+  "disciplines": ["Web"],
+  "kind": "project",
+  "year": "2026",
+  "role": "Full-stack architect",
+  "stack": ["React 19", "Vite", "Tailwind CSS 4", "Django 5.2", "Django REST Framework", "SQLite", "Brave Search API", "Tavily", "Gemini"],
+  "featured": true,
+  "plateTone": "light",
+  "layoutHint": "wide",
+  "problem": "Early-stage builders bounce between disconnected notes, static task lists, and ungrounded AI drafts that lack competitor pricing, customer complaints, or safe undo when replanning.",
+  "solution": "UDAAN upgrades Overview, My Projects, Flight Plan, and Market Radar around one persisted Django model with a four-mode view switcher, a three-stage web research pipeline, progressive task workbenches, and before/after diff review.",
+  "architecture": [
+    "React 19, Vite, Tailwind CSS 4, React Router 7, and Mermaid frontend paired with Django 5.2 and DRF 3.16 backed by SQLite (PostgreSQL configurable).",
+    "Research pipeline combining Brave Search discovery, Tavily extraction for pricing and public complaints, and Gemini synthesis with cached snapshot fallback.",
+    "Four synchronized Flight Plan views: Mind Map with SVG flow pipes, Flow Map dependency DAG, Market Radar split view, and Gantt timeline.",
+    "Replan diff drawer with Accept Selected, Reject, and one-click Undo so verified tasks are never silently overwritten."
+  ],
+  "fieldNotes": [
+    "Three separate progress tracks (manual completion, repo evidence found, and verification passed) keep checklists honest instead of merging guesses into one bar.",
+    "Applying usability heuristics directly drove the live stage banner during launch and explicit lock states on tasks with incomplete prerequisites."
+  ],
+  "images": [
+    {
+      "src": "/images/udaan/cover.webp",
+      "globeSrc": "/images/udaan/globe.webp",
+      "alt": "Placeholder horizontal swimlane diagram representing UDAAN four-mode planner",
+      "caption": "Placeholder plate: four-mode flight plan swimlanes",
+      "width": 1200,
+      "height": 900,
+      "isPlaceholder": true,
+      "useInGlobe": true
+    }
+  ]
+}

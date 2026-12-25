@@ -1,0 +1,37 @@
+{
+  "slug": "smart-room-occupancy",
+  "title": "Smart Room Occupancy Controller",
+  "summary": "A camera-grid occupancy system that switches room lights, fans, and ACs by quadrant, paired with a browser 3D room layout editor and live temperature readings.",
+  "disciplines": ["IoT", "3D"],
+  "kind": "project",
+  "year": "2026",
+  "role": "System designer and builder",
+  "stack": ["Camera Grid", "3D Web Editor", "Mobile Layout Selector", "Temperature Sensor", "Local Hugging Face Model"],
+  "featured": true,
+  "plateTone": "dark",
+  "layoutHint": "wide",
+  "problem": "Lights, fans, and air conditioners keep running in empty sections of rooms and halls. Fixed four-quadrant mappings break down when a room only has one AC covering every zone or when a large hall uses multiple ACs.",
+  "solution": "Devices can be bound to more than one quadrant inside custom, editable room layouts. The website adds a 3D layout editor, create/edit/delete controls, live camera toggle, and an auto-mapping option powered by a local Hugging Face model, while the mobile app selects among saved layouts and displays live temperature sensor values.",
+  "architecture": [
+    "Dedicated Edit mode separated behind an explicit button so drawing grids, rectangles, and lines over the live scanner never hijacks page scrolling.",
+    "Device mapping supports assigning a single AC to multiple quadrants or configuring multiple independent ACs inside large halls.",
+    "Web-only 3D room layout builder alongside a mobile layout selector that picks the active layout first when adding devices.",
+    "Camera-frame auto-mapping flow sending a captured frame to a local Hugging Face model to propose lights, fans, and AC placements."
+  ],
+  "fieldNotes": [
+    "Hiding drawing tools behind Edit mode and rotating the live scanner vertically made quadrant outlining practical on touchscreens.",
+    "Real hardware captures and Blender .glb room assets will replace this schematic placeholder plate in a later pass."
+  ],
+  "images": [
+    {
+      "src": "/images/smart-room-occupancy/cover.webp",
+      "globeSrc": "/images/smart-room-occupancy/globe.webp",
+      "alt": "Placeholder isometric wireframe diagram of a room quadrant grid and overhead camera sensor",
+      "caption": "Placeholder plate: isometric quadrant grid and camera sensor concept",
+      "width": 1200,
+      "height": 900,
+      "isPlaceholder": true,
+      "useInGlobe": true
+    }
+  ]
+}

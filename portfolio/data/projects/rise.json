@@ -1,0 +1,35 @@
+{
+  "slug": "rise",
+  "title": "Rise",
+  "summary": "A student focus timetable pairing scheduled study blocks with structured learning paths linked straight to targeted YouTube videos and chapters.",
+  "disciplines": ["Web"],
+  "kind": "project",
+  "year": "2026",
+  "role": "Product builder",
+  "stack": ["Study Timetable", "Learning Paths", "YouTube Chapters"],
+  "featured": false,
+  "plateTone": "light",
+  "layoutHint": "wide",
+  "problem": "Students searching for study material land on sprawling playlists or long walls of text that break focus and waste time.",
+  "solution": "Rise combines a focused study timetable with structured learning areas that point directly to specific YouTube videos and chapters instead of dense paragraphs.",
+  "architecture": [
+    "Block-based study timetable mapping subject focus windows across the week.",
+    "Topic learning paths linking directly to targeted video timestamps and chapters."
+  ],
+  "fieldNotes": [
+    "Replacing paragraphs with chapter-level video links keeps each scheduled slot focused on watching and practicing one concept at a time.",
+    "Placeholder timetable grid shown here until Rise screenshots are added."
+  ],
+  "images": [
+    {
+      "src": "/images/rise/cover.webp",
+      "globeSrc": "/images/rise/globe.webp",
+      "alt": "Placeholder timetable grid diagram for Rise study focus planner",
+      "caption": "Placeholder plate: weekly study timetable and chapter blocks",
+      "width": 1200,
+      "height": 900,
+      "isPlaceholder": true,
+      "useInGlobe": true
+    }
+  ]
+}

@@ -1,45 +1,69 @@
-export interface ProjectScreenshot {
+export type Discipline = "3D" | "IoT" | "Web" | "Notes";
+
+export type FilterDiscipline = "All" | Discipline;
+
+export interface ProjectImage {
   src: string;
+  globeSrc?: string;
+  alt: string;
   caption: string;
-  aspect: "landscape" | "square" | "portrait";
+  width: number;
+  height: number;
+  isPlaceholder: boolean;
+  useInGlobe: boolean;
 }
 
-export interface ProjectItem {
-  id: string;
+export interface ProjectRecord {
   slug: string;
-  number: string;
   title: string;
-  category: string;
-  year: string;
   summary: string;
-  description: string;
-  note: string;
+  disciplines: Discipline[];
+  kind: "project" | "note";
+  year: string;
+  role: string;
   stack: string[];
-  highlights?: string[];
-  coverImage: string;
-  screenshots: ProjectScreenshot[];
+  featured: boolean;
+  plateTone: "dark" | "light";
+  layoutHint: "wide" | "tall" | "standard";
+  problem: string;
+  solution: string;
+  architecture: string[];
+  fieldNotes: string[];
+  wiringDiagram?: string;
+  modelUrl?: string;
   liveUrl?: string;
   repoUrl?: string;
-  featured: boolean;
-  createdAt: string;
+  images: ProjectImage[];
 }
 
-export interface ArchiveScreen {
+export interface GlobePlate {
   id: string;
-  projectId: string;
-  projectNumber: string;
-  projectTitle: string;
-  category: string;
-  year: string;
+  slug: string;
+  title: string;
+  disciplines: Discipline[];
   src: string;
-  caption: string;
-  aspect: "landscape" | "square" | "portrait";
-  /** Deterministic spatial canvas placement on 1480x920 contact sheet */
-  pos: {
-    left: number;
-    top: number;
-    width: number;
-    height: number;
-  };
-  focal: boolean;
+  alt: string;
+  isPlaceholder: boolean;
+}
+
+export interface SpatialArchiveState {
+  panX: number;
+  panY: number;
+  filter: FilterDiscipline;
+  hasPanned: boolean;
+}
+
+export interface SiteProfile {
+  name: string;
+  role: string;
+  email: string;
+  githubUrl: string;
+  linkedinUrl: string;
+  tagline: string;
+  bio: string;
+  focusAreas: Array<{
+    discipline: Discipline;
+    title: string;
+    detail: string;
+  }>;
 }

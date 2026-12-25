@@ -1,0 +1,35 @@
+{
+  "slug": "trace",
+  "title": "Trace",
+  "summary": "A MERN activity mirror that separates deep work, learning, and distraction into a custom SVG and CSS conic-gradient Truth Report.",
+  "disciplines": ["Web"],
+  "kind": "project",
+  "year": "2025",
+  "role": "Full-stack developer",
+  "stack": ["MongoDB", "Express", "React", "Node.js", "react-router-dom", "SVG", "CSS conic-gradient"],
+  "featured": false,
+  "plateTone": "light",
+  "layoutHint": "standard",
+  "problem": "Task lists show what still needs doing, not where attention actually went across an exhausting day.",
+  "solution": "Trace logs daily work across five categories including Deep Work, Learning, and Distraction, rendering an honest end-of-day Truth Report alongside a planning editor and pattern-based focus tips.",
+  "architecture": [
+    "MongoDB aggregation pipelines grouping logged time across five core activity categories.",
+    "Express and Node.js API serving activity logs, report totals, and reflection insights.",
+    "React SPA with custom SVG and CSS conic-gradient charting instead of heavy chart dependencies."
+  ],
+  "fieldNotes": [
+    "Drawing the conic-gradient ring directly with CSS and minimal SVG kept the Truth Report fast and legible on small screens."
+  ],
+  "images": [
+    {
+      "src": "/images/trace/cover.webp",
+      "globeSrc": "/images/trace/globe.webp",
+      "alt": "Placeholder ring chart diagram illustrating Trace time-split Truth Report",
+      "caption": "Placeholder plate: conic time-split ring diagram",
+      "width": 1200,
+      "height": 900,
+      "isPlaceholder": true,
+      "useInGlobe": true
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "slug": "rentify",
+  "title": "Rentify",
+  "summary": "A local rental platform with verified Goa property listings, side-by-side comparison, Leaflet map exploration, issue reporting, and a landlord dashboard.",
+  "disciplines": ["Web"],
+  "kind": "project",
+  "year": "2025",
+  "role": "Full-stack developer",
+  "stack": ["Python", "Django", "React", "JavaScript", "Bootstrap", "MySQL", "Leaflet"],
+  "featured": true,
+  "plateTone": "light",
+  "layoutHint": "wide",
+  "problem": "Finding trustworthy local rentals involves incomplete listings, unclear neighborhood safety, and back-and-forth messaging between tenants and landlords.",
+  "solution": "Rentify combines verified listings with neighborhood safety filtering, a Leaflet map view, side-by-side property comparison, location-pinned issue reporting, and a guided five-step landlord publishing flow.",
+  "architecture": [
+    "Django backend connected to MySQL serving role-based accounts for tenants and landlords.",
+    "React frontend with Bootstrap layout and Leaflet interactive map markers for rental discovery and issue pins.",
+    "Five-step listing wizard enforcing field validation before properties enter the comparison pool."
+  ],
+  "fieldNotes": [
+    "Splitting landlord publishing into five validated steps stopped half-filled listings from breaking the side-by-side comparison table.",
+    "Sign-in, sign-up, and base map screens stay inside the case study gallery so the opening orbital globe prioritizes richer interface captures."
+  ],
+  "images": [
+    {
+      "src": "/images/rentify/listings.webp",
+      "globeSrc": "/images/rentify/listings-globe.webp",
+      "alt": "Rentify verified rental listings with neighborhood safety filtering",
+      "caption": "Verified rental listings with safety score filtering",
+      "width": 1366,
+      "height": 1349,
+      "isPlaceholder": false,
+      "useInGlobe": true
+    },
+    {
+      "src": "/images/rentify/home.webp",
+      "globeSrc": "/images/rentify/home-globe.webp",
+      "alt": "Rentify search-first landing page highlighting verified rentals",
+      "caption": "Search-first landing page highlighting verified rentals",
+      "width": 1366,
+      "height": 1679,
+      "isPlaceholder": false,
+      "useInGlobe": true
+    },
+    {
+      "src": "/images/rentify/report-issue.webp",
+      "globeSrc": "/images/rentify/report-issue-globe.webp",
+      "alt": "Rentify location-pinned local issue reporting form with photo uploads",
+      "caption": "Location-pinned local issue reporting with photo uploads",
+      "width": 1366,
+      "height": 1095,
+      "isPlaceholder": false,
+      "useInGlobe": true
+    },
+    {
+      "src": "/images/rentify/compare.webp",
+      "alt": "Rentify side-by-side property comparison table",
+      "caption": "Side-by-side comparison for pricing, space, and safety scores",
+      "width": 1366,
+      "height": 2034,
+      "isPlaceholder": false,
+      "useInGlobe": false
+    },
+    {
+      "src": "/images/rentify/add-property.webp",
+      "alt": "Rentify five-step landlord property publishing wizard",
+      "caption": "Five-step property publishing flow for landlords",
+      "width": 1366,
+      "height": 883,
+      "isPlaceholder": false,
+      "useInGlobe": false
+    },
+    {
+      "src": "/images/rentify/dashboard.webp",
+      "alt": "Rentify landlord property management dashboard",
+      "caption": "Landlord property management dashboard",
+      "width": 1366,
+      "height": 883,
+      "isPlaceholder": false,
+      "useInGlobe": false
+    },
+    {
+      "src": "/images/rentify/map.webp",
+      "alt": "Rentify interactive Leaflet map showing nearby rental markers",
+      "caption": "Interactive map view with nearby rental markers and area safety",
+      "width": 1366,
+      "height": 1055,
+      "isPlaceholder": false,
+      "useInGlobe": false
+    },
+    {
+      "src": "/images/rentify/signup.webp",
+      "alt": "Rentify role-based registration screen for tenants and landlords",
+      "caption": "Role-based account registration for tenants and landlords",
+      "width": 1366,
+      "height": 984,
+      "isPlaceholder": false,
+      "useInGlobe": false
+    },
+    {
+      "src": "/images/rentify/signin.webp",
+      "alt": "Rentify account sign-in screen",
+      "caption": "Account sign-in screen",
+      "width": 1366,
+      "height": 650,
+      "isPlaceholder": false,
+      "useInGlobe": false
+    }
+  ]
+}
