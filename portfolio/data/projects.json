@@ -1,0 +1,126 @@
+[
+  {
+    "id": "mindwell-garden",
+    "slug": "mindwell-garden",
+    "number": "01",
+    "title": "MindWell Garden",
+    "category": "Full-Stack",
+    "year": "2025",
+    "summary": "MindWell Garden is a gamified mental wellness platform designed to help users proactively manage their well-being by tracking their mood and completing daily challenges.",
+    "description": "Built for students to build consistent mental wellness habits without clinical friction. Users log daily moods with activity context, reflect inside a private journal, talk to a supportive assistant, schedule confidential counseling bookings, and earn points that nurture a virtual wellness garden.",
+    "note": "Pairing small daily rewards (points, streaks, and plant plots) with quiet, readable interfaces kept the experience grounded and calming instead of turning self-care into a noisy game.",
+    "stack": ["Python", "Django", "React", "JavaScript", "HTML5", "CSS3", "SQLite"],
+    "highlights": [
+      "Daily mood tracking with activity context & streaks",
+      "Interactive virtual garden grown through self-care points",
+      "Confidential counseling scheduler & reflection journal"
+    ],
+    "coverImage": "/images/mindwell/dashboard.png",
+    "screenshots": [
+      {
+        "src": "/images/mindwell/dashboard.png",
+        "caption": "Wellness overview, daily challenges, and recent activity feed",
+        "aspect": "portrait"
+      },
+      {
+        "src": "/images/mindwell/mood-tracker.png",
+        "caption": "Daily mood tracker with activity tags and weekly trends",
+        "aspect": "square"
+      },
+      {
+        "src": "/images/mindwell/journal.png",
+        "caption": "Searchable reflection journal with point incentives",
+        "aspect": "landscape"
+      },
+      {
+        "src": "/images/mindwell/chatbot.png",
+        "caption": "Conversational mental wellness assistant interface",
+        "aspect": "landscape"
+      },
+      {
+        "src": "/images/mindwell/garden.png",
+        "caption": "Interactive virtual garden plots unlocked through daily care",
+        "aspect": "portrait"
+      },
+      {
+        "src": "/images/mindwell/achievements.png",
+        "caption": "Level progression, streaks, and unlockable milestones",
+        "aspect": "portrait"
+      },
+      {
+        "src": "/images/mindwell/booking.png",
+        "caption": "Confidential counseling scheduler and crisis helpline access",
+        "aspect": "portrait"
+      }
+    ],
+    "featured": true,
+    "createdAt": "2025-01-21T10:00:00.000Z"
+  },
+  {
+    "id": "rentify",
+    "slug": "rentify",
+    "number": "02",
+    "title": "Rentify",
+    "category": "Full-Stack",
+    "year": "2025",
+    "summary": "Rentify is a platform that simplifies the rental process for both tenants and landlords, offering features like virtual tours, online applications, and secure payment options.",
+    "description": "Designed to reduce friction and mistrust in local rentals. Tenants browse verified listings with neighborhood safety scores, explore properties on an interactive Leaflet map, compare homes side by side, and report local issues. Landlords manage listings through a guided multi-step publishing flow and dashboard.",
+    "note": "Structuring property creation as a clear five-step flow with live validation prevented half-filled listings and made side-by-side comparison reliable across every property.",
+    "stack": ["Python", "Django", "React", "JavaScript", "Bootstrap", "MySQL", "Leaflet"],
+    "highlights": [
+      "Verified property listings with neighborhood safety scores",
+      "Interactive Leaflet map & location-pinned issue reporting",
+      "Side-by-side comparison & five-step landlord publishing flow"
+    ],
+    "coverImage": "/images/rentify/listings.png",
+    "screenshots": [
+      {
+        "src": "/images/rentify/listings.png",
+        "caption": "Verified rental listings with safety score filtering",
+        "aspect": "square"
+      },
+      {
+        "src": "/images/rentify/home.png",
+        "caption": "Search-first landing page highlighting verified rentals",
+        "aspect": "portrait"
+      },
+      {
+        "src": "/images/rentify/compare.png",
+        "caption": "Side-by-side comparison for pricing, space, and safety scores",
+        "aspect": "portrait"
+      },
+      {
+        "src": "/images/rentify/map.png",
+        "caption": "Interactive map view with nearby rental markers and area safety",
+        "aspect": "landscape"
+      },
+      {
+        "src": "/images/rentify/report-issue.png",
+        "caption": "Location-pinned local issue reporting with photo uploads",
+        "aspect": "landscape"
+      },
+      {
+        "src": "/images/rentify/add-property.png",
+        "caption": "Five-step property publishing flow for landlords",
+        "aspect": "landscape"
+      },
+      {
+        "src": "/images/rentify/dashboard.png",
+        "caption": "Landlord property management dashboard",
+        "aspect": "landscape"
+      },
+      {
+        "src": "/images/rentify/signup.png",
+        "caption": "Role-based account registration for tenants and landlords",
+        "aspect": "landscape"
+      },
+      {
+        "src": "/images/rentify/signin.png",
+        "caption": "Account sign-in screen",
+        "aspect": "landscape"
+      }
+    ],
+    "featured": true,
+    "createdAt": "2025-10-24T12:00:00.000Z"
+  }
+]

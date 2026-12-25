@@ -1,0 +1,445 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Siena-inspired warm cream + deep celluloid charcoal + warm ochre accent */
+  --color-paper: #f3efe6;
+  --color-paper-soft: #f8f5ee;
+  --color-paper-muted: #e5dfd2;
+  --color-ink: #11110f;
+  --color-ink-soft: #262520;
+  --color-ink-muted: #5b584f;
+  --color-ink-on-dark: #f3efe6;
+  --color-ink-muted-dark: #c0bcb0;
+  --color-accent: #c98a29;
+  --color-accent-hover: #ad731b;
+
+  /* Intentional 2-font editorial pairing */
+  --font-serif: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-schibsted-grotesk), "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+:root {
+  --paper: #f3efe6;
+  --paper-soft: #f8f5ee;
+  --paper-muted: #e5dfd2;
+  --ink: #11110f;
+  --ink-muted: #5b584f;
+  --film-bg: #070706;
+  --hairline: rgba(17, 17, 15, 0.14);
+  --hairline-dark: rgba(243, 239, 230, 0.22);
+  --accent: #c98a29;
+  --accent-hover: #ad731b;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Crisp visible focus rings for keyboard navigation */
+:where(a, button, input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+
+/* Ticket button contrast tuned for warm ochre + deep film black */
+.ticket-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1.75rem;
+  background-color: var(--ink);
+  color: var(--paper);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 200ms var(--ease-editorial),
+    color 200ms var(--ease-editorial),
+    transform 220ms var(--ease-editorial);
+}
+
+.ticket-btn::before,
+.ticket-btn::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background-color: var(--paper);
+  transform: translateY(-50%);
+}
+
+.ticket-btn::before {
+  left: -5px;
+}
+
+.ticket-btn::after {
+  right: -5px;
+}
+
+.ticket-btn:hover {
+  background-color: var(--accent);
+  color: #11110f;
+  transform: translateY(-1px);
+}
+
+.ticket-btn-outline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.72rem 1.4rem;
+  background-color: transparent;
+  color: var(--ink);
+  border: 1px solid rgba(24, 26, 21, 0.35);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 200ms var(--ease-editorial),
+    color 200ms var(--ease-editorial),
+    border-color 200ms var(--ease-editorial);
+}
+
+.ticket-btn-outline:hover {
+  background-color: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.ticket-btn-dark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.8rem 1.6rem;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 200ms var(--ease-editorial),
+    color 200ms var(--ease-editorial);
+}
+
+.ticket-btn-dark::before,
+.ticket-btn-dark::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background-color: var(--ink);
+  transform: translateY(-50%);
+}
+
+.ticket-btn-dark::before {
+  left: -4.5px;
+}
+
+.ticket-btn-dark::after {
+  right: -4.5px;
+}
+
+.ticket-btn-dark:hover {
+  background-color: var(--accent);
+  color: #11110f;
+}
+
+/* Signature vertical shutter curtain reveal for case-study transitions */
+@keyframes shutter-top-in {
+  0% {
+    transform: scaleY(0);
+  }
+  45% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes shutter-close {
+  0% {
+    transform: scaleY(0);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes shutter-open {
+  0% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(0);
+  }
+}
+
+.shutter-blade-top {
+  transform-origin: top center;
+  animation: shutter-top-in 620ms var(--ease-editorial) forwards;
+}
+
+.shutter-blade-bottom {
+  transform-origin: bottom center;
+  animation: shutter-top-in 620ms var(--ease-editorial) forwards;
+}
+
+.welcome-exit-top {
+  transform-origin: top center;
+  animation: shutter-close 320ms var(--ease-editorial) forwards;
+}
+
+.welcome-exit-bottom {
+  transform-origin: bottom center;
+  animation: shutter-close 320ms var(--ease-editorial) forwards;
+}
+
+.archive-enter-top {
+  transform-origin: top center;
+  animation: shutter-open 520ms var(--ease-editorial) forwards;
+}
+
+.archive-enter-bottom {
+  transform-origin: bottom center;
+  animation: shutter-open 520ms var(--ease-editorial) forwards;
+}
+
+/* Subtle 35mm film grain for the Siena-inspired vertical Projects reel */
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Notched ticket corners inspired by Siena Film Foundation */
+.ticket-surface {
+  position: relative;
+  border-radius: 3px;
+  clip-path: polygon(
+    9px 0%,
+    calc(100% - 9px) 0%,
+    100% 9px,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    9px 100%,
+    0% calc(100% - 9px),
+    0% 9px
+  );
+}
+
+.ticket-explore-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(241, 239, 231, 0.72);
+  background-color: rgba(15, 16, 13, 0.78);
+  color: #f1efe7;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background-color 180ms var(--ease-editorial),
+    color 180ms var(--ease-editorial),
+    border-color 180ms var(--ease-editorial);
+}
+
+/* Siena 35mm vertical motion-blur film-reel transition (00:02–00:03 in reference video) */
+@keyframes film-flash-cut {
+  0% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes film-strip-rush {
+  0% {
+    transform: translate3d(0, 62%, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.92;
+  }
+  58% {
+    opacity: 0.98;
+  }
+  100% {
+    transform: translate3d(0, -68%, 0);
+    opacity: 0;
+  }
+}
+
+.film-shutter-overlay {
+  animation: film-flash-cut 720ms var(--ease-editorial) forwards;
+}
+
+.film-shutter-strip {
+  filter: url(#siena-vertical-blur);
+  animation: film-strip-rush 680ms cubic-bezier(0.32, 0, 0.24, 1) forwards;
+}
+
+.film-cut-to-black {
+  animation: film-flash-cut 460ms var(--ease-editorial) forwards;
+}
+
+/* Siena horizontal slash lines across bold condensed display titles */
+.siena-ruled-title {
+  position: relative;
+  display: inline-block;
+}
+
+.siena-ruled-title::before,
+.siena-ruled-title::after {
+  content: "";
+  position: absolute;
+  left: -0.15em;
+  right: -0.15em;
+  height: 1px;
+  background-color: currentColor;
+  opacity: 0.34;
+  pointer-events: none;
+}
+
+.siena-ruled-title::before {
+  top: 38%;
+}
+
+.siena-ruled-title::after {
+  top: 66%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-shutter-overlay,
+  .film-shutter-strip,
+  .film-cut-to-black {
+    animation: none;
+    display: none;
+  }
+}
+
+.ticket-explore-btn:hover {
+  background-color: #f3efe6;
+  color: #11110f;
+  border-color: #f3efe6;
+}
+
+/* Subtle section reveal */
+.reveal-frame {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 640ms var(--ease-editorial),
+    transform 720ms var(--ease-editorial);
+}
+
+.reveal-frame.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Editorial link underline */
+.editorial-link {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 2px;
+  border-bottom: 1px solid currentColor;
+  transition: opacity 180ms var(--ease-editorial),
+    border-color 180ms var(--ease-editorial);
+}
+
+.editorial-link:hover {
+  opacity: 0.72;
+}
+
+/* Thin scrollbar inside drawers */
+.clean-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.clean-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(24, 26, 21, 0.22);
+}
+
+.clean-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Hide scrollbars cleanly for horizontal filmstrip */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal-frame {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .shutter-blade-top,
+  .shutter-blade-bottom,
+  .welcome-exit-top,
+  .welcome-exit-bottom,
+  .archive-enter-top,
+  .archive-enter-bottom {
+    animation: none;
+    display: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
