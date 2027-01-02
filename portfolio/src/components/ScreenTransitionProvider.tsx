@@ -24,6 +24,20 @@ const DEFAULT_ARCHIVE_STATE: SpatialArchiveState = {
   hasPanned: false,
 };
 
+export type ExplodeMode =
+  | "radial"
+  | "keyboard-wave"
+  | "helical"
+  | "port-burst"
+  | "display-peel"
+  | "domino";
+
+export type CurtainMode =
+  | "shutter-vertical"
+  | "split-horizontal"
+  | "blade-diagonal"
+  | "reverse-curtain";
+
 export interface FlightPayload {
   src: string;
   alt: string;
@@ -36,7 +50,14 @@ export interface NavigateOptions {
   label?: string;
   flight?: FlightPayload;
   filterOverride?: FilterDiscipline;
+  explodeMode?: ExplodeMode;
+  curtainMode?: CurtainMode;
 }
+
+type BeforeNavigateHandler = (
+  href: string,
+  explodeMode: ExplodeMode
+) => Promise<void> | void;
 
 interface ScreenTransitionContextValue {
   navigate: (href: string, options?: NavigateOptions) => void;
@@ -49,6 +70,7 @@ interface ScreenTransitionContextValue {
       | ((prev: SpatialArchiveState) => SpatialArchiveState)
   ) => void;
   resetArchivePan: () => void;
+  registerBeforeNavigate: (handler: BeforeNavigateHandler | null) => void;
 }
 
 const ScreenTransitionContext =
@@ -62,6 +84,42 @@ export function useScreenTransition() {
     );
   }
   return ctx;
+}
+
+export function inferTransitionModes(
+  href: string,
+  filterOverride?: FilterDiscipline
+): { explodeMode: ExplodeMode; curtainMode: CurtainMode } {
+  const clean = href.split("#")[0];
+  const path = clean.split("?")[0];
+  const params = clean.includes("?") ? new URLSearchParams(clean.split("?")[1]) : null;
+  const filter = filterOverride ?? (params?.get("filter") as FilterDiscipline | null);
+
+  if (path === "/about") {
+    return { explodeMode: "keyboard-wave", curtainMode: "split-horizontal" };
+  }
+  if (path === "/") {
+    return { explodeMode: "radial", curtainMode: "reverse-curtain" };
+  }
+  if (path === "/archive") {
+    if (filter === "3D") {
+      return { explodeMode: "helical", curtainMode: "blade-diagonal" };
+    }
+    if (filter === "IoT") {
+      return { explodeMode: "port-burst", curtainMode: "blade-diagonal" };
+    }
+    if (filter === "Web") {
+      return { explodeMode: "display-peel", curtainMode: "blade-diagonal" };
+    }
+    if (filter === "Notes") {
+      return { explodeMode: "domino", curtainMode: "blade-diagonal" };
+    }
+    return { explodeMode: "radial", curtainMode: "shutter-vertical" };
+  }
+  if (path.startsWith("/work/")) {
+    return { explodeMode: "helical", curtainMode: "shutter-vertical" };
+  }
+  return { explodeMode: "radial", curtainMode: "shutter-vertical" };
 }
 
 function readStoredArchiveState(): SpatialArchiveState {
@@ -192,16 +250,18 @@ export default function ScreenTransitionProvider({
     }));
   }, [setArchiveState]);
 
-  // Ensure initial hydration does not overwrite stored values prematurely
   useEffect(() => {
     if (!hydrated) return;
     writeStoredArchiveState(archiveState);
   }, [archiveState, hydrated]);
 
-  // Shutter and flying-plate state
+  // Shutter, split jaws, label, and flying-plate refs
   const shutterRef = useRef<HTMLDivElement>(null);
+  const splitLeftRef = useRef<HTMLDivElement>(null);
+  const splitRightRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
   const plateRef = useRef<HTMLDivElement>(null);
+  const beforeNavigateRef = useRef<BeforeNavigateHandler | null>(null);
 
   const [shutterLabel, setShutterLabel] = useState("");
   const [flightState, setFlightState] = useState<{
@@ -216,6 +276,7 @@ export default function ScreenTransitionProvider({
   const transitioningRef = useRef(false);
   const epochRef = useRef(0);
   const pendingPathRef = useRef<string | null>(null);
+  const activeCurtainRef = useRef<CurtainMode>("shutter-vertical");
   const activeFlightRef = useRef<FlightPayload | null>(null);
   const flightStateRef = useRef<{
     src: string;
@@ -226,8 +287,16 @@ export default function ScreenTransitionProvider({
   const activeAnimsRef = useRef<Animation[]>([]);
   const safetyTimerRef = useRef<number | null>(null);
   const revealDelayTimerRef = useRef<number | null>(null);
+  const curtainDelayTimerRef = useRef<number | null>(null);
   const revealStartedRef = useRef(false);
   const flightEnterStartedRef = useRef(false);
+
+  const registerBeforeNavigate = useCallback(
+    (handler: BeforeNavigateHandler | null) => {
+      beforeNavigateRef.current = handler;
+    },
+    []
+  );
 
   const clearTimers = () => {
     if (safetyTimerRef.current !== null) {
@@ -237,6 +306,10 @@ export default function ScreenTransitionProvider({
     if (revealDelayTimerRef.current !== null) {
       window.clearTimeout(revealDelayTimerRef.current);
       revealDelayTimerRef.current = null;
+    }
+    if (curtainDelayTimerRef.current !== null) {
+      window.clearTimeout(curtainDelayTimerRef.current);
+      curtainDelayTimerRef.current = null;
     }
   };
 
@@ -259,6 +332,12 @@ export default function ScreenTransitionProvider({
       shutterRef.current.style.clipPath = "inset(100% 0 0 0)";
       shutterRef.current.style.pointerEvents = "none";
     }
+    if (splitLeftRef.current) {
+      splitLeftRef.current.style.transform = "translate3d(-101%, 0, 0)";
+    }
+    if (splitRightRef.current) {
+      splitRightRef.current.style.transform = "translate3d(101%, 0, 0)";
+    }
     if (labelRef.current) {
       labelRef.current.style.opacity = "0";
       labelRef.current.style.transform = "translate3d(0, 14px, 0)";
@@ -274,102 +353,168 @@ export default function ScreenTransitionProvider({
     flightEnterStartedRef.current = false;
   }, []);
 
-  const runReveal = useCallback((expectedEpoch: number) => {
-    if (expectedEpoch !== epochRef.current) return;
-    if (revealStartedRef.current) return;
-    revealStartedRef.current = true;
-    clearTimers();
-
-    const shutter = shutterRef.current;
-    const label = labelRef.current;
-    const plate = plateRef.current;
-    const flight = activeFlightRef.current;
-    const currentFlight = flightStateRef.current;
-
-    const anims: Animation[] = [];
-
-    if (label) {
-      const labelAnim = label.animate(
-        [
-          { opacity: 1, transform: "translate3d(0, 0, 0)" },
-          { opacity: 0, transform: "translate3d(0, -16px, 0)" },
-        ],
-        {
-          duration: 190,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          fill: "forwards",
-        }
-      );
-      anims.push(labelAnim);
-    }
-
-    if (shutter) {
-      const exitAnim = shutter.animate(
-        [
-          { clipPath: "inset(0% 0 0 0)" },
-          { clipPath: "inset(0% 0 100% 0)" },
-        ],
-        {
-          duration: 340,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          fill: "forwards",
-        }
-      );
-      anims.push(exitAnim);
-    }
-
-    if (plate && flight && currentFlight) {
-      const heroAnchor = document.querySelector<HTMLElement>(
-        "[data-hero-plate='true']"
-      );
-      const heroRect = heroAnchor?.getBoundingClientRect();
-      const targetRect =
-        heroRect && heroRect.width > 40 && heroRect.height > 40
-          ? {
-              left: heroRect.left,
-              top: heroRect.top,
-              width: heroRect.width,
-              height: heroRect.height,
-            }
-          : currentFlight.baseRect;
-
-      const landTransform = computeBoxTransform(
-        targetRect,
-        currentFlight.baseRect
-      );
-
-      const plateAnim = plate.animate(
-        [
-          {
-            transform: "translate3d(0, 0, 0) scale(1, 1)",
-            opacity: 1,
-          },
-          {
-            transform: landTransform,
-            opacity: 0,
-          },
-        ],
-        {
-          duration: 360,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          fill: "forwards",
-        }
-      );
-      anims.push(plateAnim);
-    }
-
-    activeAnimsRef.current = anims;
-
-    if (anims.length === 0) {
-      resetOverlayHard();
-      return;
-    }
-
-    Promise.allSettled(anims.map((a) => a.finished)).then(() => {
+  const runReveal = useCallback(
+    (expectedEpoch: number) => {
       if (expectedEpoch !== epochRef.current) return;
-      resetOverlayHard();
-    });
-  }, [resetOverlayHard]);
+      if (revealStartedRef.current) return;
+      revealStartedRef.current = true;
+      clearTimers();
+
+      const shutter = shutterRef.current;
+      const splitLeft = splitLeftRef.current;
+      const splitRight = splitRightRef.current;
+      const label = labelRef.current;
+      const plate = plateRef.current;
+      const flight = activeFlightRef.current;
+      const currentFlight = flightStateRef.current;
+      const mode = activeCurtainRef.current;
+
+      const anims: Animation[] = [];
+
+      if (label) {
+        anims.push(
+          label.animate(
+            [
+              { opacity: 1, transform: "translate3d(0, 0, 0)" },
+              { opacity: 0, transform: "translate3d(0, -16px, 0)" },
+            ],
+            {
+              duration: 180,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              fill: "forwards",
+            }
+          )
+        );
+      }
+
+      if (mode === "split-horizontal" && splitLeft && splitRight) {
+        if (shutter) {
+          shutter.style.clipPath = "inset(100% 0 0 0)";
+          shutter.style.pointerEvents = "none";
+        }
+        anims.push(
+          splitLeft.animate(
+            [
+              { transform: "translate3d(0%, 0, 0)" },
+              { transform: "translate3d(-101%, 0, 0)" },
+            ],
+            {
+              duration: 300,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              fill: "forwards",
+            }
+          ),
+          splitRight.animate(
+            [
+              { transform: "translate3d(0%, 0, 0)" },
+              { transform: "translate3d(101%, 0, 0)" },
+            ],
+            {
+              duration: 300,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              fill: "forwards",
+            }
+          )
+        );
+      } else if (mode === "blade-diagonal" && shutter) {
+        anims.push(
+          shutter.animate(
+            [
+              { clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)" },
+              { clipPath: "polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)" },
+            ],
+            {
+              duration: 300,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              fill: "forwards",
+            }
+          )
+        );
+      } else if (mode === "reverse-curtain" && shutter) {
+        anims.push(
+          shutter.animate(
+            [
+              { clipPath: "inset(0% 0 0 0)" },
+              { clipPath: "inset(100% 0 0 0)" },
+            ],
+            {
+              duration: 310,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              fill: "forwards",
+            }
+          )
+        );
+      } else if (shutter) {
+        anims.push(
+          shutter.animate(
+            [
+              { clipPath: "inset(0% 0 0 0)" },
+              { clipPath: "inset(0% 0 100% 0)" },
+            ],
+            {
+              duration: 310,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              fill: "forwards",
+            }
+          )
+        );
+      }
+
+      if (plate && flight && currentFlight) {
+        const heroAnchor = document.querySelector<HTMLElement>(
+          "[data-hero-plate='true']"
+        );
+        const heroRect = heroAnchor?.getBoundingClientRect();
+        const targetRect =
+          heroRect && heroRect.width > 40 && heroRect.height > 40
+            ? {
+                left: heroRect.left,
+                top: heroRect.top,
+                width: heroRect.width,
+                height: heroRect.height,
+              }
+            : currentFlight.baseRect;
+
+        const landTransform = computeBoxTransform(
+          targetRect,
+          currentFlight.baseRect
+        );
+
+        anims.push(
+          plate.animate(
+            [
+              {
+                transform: "translate3d(0, 0, 0) scale(1, 1)",
+                opacity: 1,
+              },
+              {
+                transform: landTransform,
+                opacity: 0,
+              },
+            ],
+            {
+              duration: 340,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              fill: "forwards",
+            }
+          )
+        );
+      }
+
+      activeAnimsRef.current = anims;
+
+      if (anims.length === 0) {
+        resetOverlayHard();
+        return;
+      }
+
+      Promise.allSettled(anims.map((a) => a.finished)).then(() => {
+        if (expectedEpoch !== epochRef.current) return;
+        resetOverlayHard();
+      });
+    },
+    [resetOverlayHard]
+  );
 
   // Trigger reveal once the destination route actually paints
   useEffect(() => {
@@ -380,7 +525,6 @@ export default function ScreenTransitionProvider({
     const expectedPathOnly = expected.split("?")[0].split("#")[0];
     if (pathname === expectedPathOnly) {
       const epoch = epochRef.current;
-      // Allow React + browser layout to paint the new screen beneath the shutter
       let inner = 0;
       const outer = window.requestAnimationFrame(() => {
         if (epoch !== epochRef.current) return;
@@ -388,7 +532,7 @@ export default function ScreenTransitionProvider({
           if (epoch !== epochRef.current) return;
           revealDelayTimerRef.current = window.setTimeout(() => {
             runReveal(epoch);
-          }, 40);
+          }, 36);
         });
       });
       return () => {
@@ -398,7 +542,7 @@ export default function ScreenTransitionProvider({
     }
   }, [pathname, runReveal]);
 
-  // Clean up if user presses browser back/forward while mid-transition
+  // Clean up if user presses browser back/forward mid-transition
   useEffect(() => {
     const onPopState = () => {
       if (transitioningRef.current) {
@@ -447,6 +591,11 @@ export default function ScreenTransitionProvider({
       pendingPathRef.current = href;
       activeFlightRef.current = options?.flight ?? null;
 
+      const inferred = inferTransitionModes(href, options?.filterOverride);
+      const explodeMode = options?.explodeMode ?? inferred.explodeMode;
+      const curtainMode = options?.curtainMode ?? inferred.curtainMode;
+      activeCurtainRef.current = curtainMode;
+
       setIsTransitioning(true);
       setShutterLabel(options?.label ?? "");
       if (options?.label) {
@@ -477,64 +626,139 @@ export default function ScreenTransitionProvider({
 
       router.prefetch(href);
 
-      // Run cover animation for shutter and label on next frame; flying plate starts from committed effect
-      window.requestAnimationFrame(() => {
+      // Fire hero laptop's unique explode animation immediately when leaving "/"
+      const preHandler = beforeNavigateRef.current;
+      const hasPreExplode = Boolean(preHandler && pathname === "/");
+      if (preHandler && pathname === "/") {
+        try {
+          void preHandler(href, explodeMode);
+        } catch {
+          // Never block navigation on pre-exit visuals
+        }
+      }
+
+      const startCurtain = () => {
         if (epoch !== epochRef.current) return;
         const shutter = shutterRef.current;
+        const splitLeft = splitLeftRef.current;
+        const splitRight = splitRightRef.current;
         const label = labelRef.current;
         const anims: Animation[] = [];
 
-        if (shutter) {
-          shutter.style.pointerEvents = "auto";
-          const enterAnim = shutter.animate(
-            [
-              { clipPath: "inset(100% 0 0 0)" },
-              { clipPath: "inset(0% 0 0 0)" },
-            ],
-            {
-              duration: options?.flight ? 320 : 260,
-              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-              fill: "forwards",
-            }
+        if (curtainMode === "split-horizontal" && splitLeft && splitRight) {
+          if (shutter) shutter.style.pointerEvents = "auto";
+          anims.push(
+            splitLeft.animate(
+              [
+                { transform: "translate3d(-101%, 0, 0)" },
+                { transform: "translate3d(0%, 0, 0)" },
+              ],
+              {
+                duration: 240,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                fill: "forwards",
+              }
+            ),
+            splitRight.animate(
+              [
+                { transform: "translate3d(101%, 0, 0)" },
+                { transform: "translate3d(0%, 0, 0)" },
+              ],
+              {
+                duration: 240,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                fill: "forwards",
+              }
+            )
           );
-          anims.push(enterAnim);
+        } else if (curtainMode === "blade-diagonal" && shutter) {
+          shutter.style.pointerEvents = "auto";
+          anims.push(
+            shutter.animate(
+              [
+                { clipPath: "polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)" },
+                { clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)" },
+              ],
+              {
+                duration: 250,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                fill: "forwards",
+              }
+            )
+          );
+        } else if (curtainMode === "reverse-curtain" && shutter) {
+          shutter.style.pointerEvents = "auto";
+          anims.push(
+            shutter.animate(
+              [
+                { clipPath: "inset(0% 0 100% 0)" },
+                { clipPath: "inset(0% 0 0% 0)" },
+              ],
+              {
+                duration: 250,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                fill: "forwards",
+              }
+            )
+          );
+        } else if (shutter) {
+          shutter.style.pointerEvents = "auto";
+          anims.push(
+            shutter.animate(
+              [
+                { clipPath: "inset(100% 0 0 0)" },
+                { clipPath: "inset(0% 0 0 0)" },
+              ],
+              {
+                duration: options?.flight ? 300 : 250,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                fill: "forwards",
+              }
+            )
+          );
         }
 
         if (label && options?.label && !options.flight) {
-          const labelAnim = label.animate(
-            [
-              { opacity: 0, transform: "translate3d(0, 14px, 0)" },
-              { opacity: 1, transform: "translate3d(0, 0, 0)" },
-            ],
-            {
-              duration: 210,
-              delay: 70,
-              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-              fill: "forwards",
-            }
+          anims.push(
+            label.animate(
+              [
+                { opacity: 0, transform: "translate3d(0, 14px, 0)" },
+                { opacity: 1, transform: "translate3d(0, 0, 0)" },
+              ],
+              {
+                duration: 180,
+                delay: 50,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                fill: "forwards",
+              }
+            )
           );
-          anims.push(labelAnim);
         }
 
         activeAnimsRef.current.push(...anims);
 
         Promise.allSettled(anims.map((a) => a.finished)).then(() => {
-          // Guard against popstate/unmount cancellation resolving Promise.allSettled
           if (epoch !== epochRef.current) return;
           router.push(href);
           if (targetPathOnly === pathname) {
             revealDelayTimerRef.current = window.setTimeout(() => {
               runReveal(epoch);
-            }, 60);
+            }, 50);
             return;
           }
-          // Safety exit timer so curtain can never lock shut on slow/same route pushes
           clearTimers();
           safetyTimerRef.current = window.setTimeout(() => {
             runReveal(epoch);
           }, 720);
         });
-      });
+      };
+
+      if (hasPreExplode) {
+        // Overlap the unique 3D laptop explode burst cleanly with the curtain close (~150ms visible burst first)
+        curtainDelayTimerRef.current = window.setTimeout(startCurtain, 160);
+      } else {
+        window.requestAnimationFrame(startCurtain);
+      }
     },
     [pathname, router, runReveal, setArchiveState]
   );
@@ -557,7 +781,7 @@ export default function ScreenTransitionProvider({
         { transform: "translate3d(0, 0, 0) scale(1, 1)", opacity: 1 },
       ],
       {
-        duration: 340,
+        duration: 320,
         easing: "cubic-bezier(0.22, 1, 0.36, 1)",
         fill: "forwards",
       }
@@ -565,7 +789,6 @@ export default function ScreenTransitionProvider({
     activeAnimsRef.current.push(anim);
   }, [flightState]);
 
-  // Also ensure shutter cleans up on unmount
   useEffect(() => {
     return () => {
       epochRef.current += 1;
@@ -583,6 +806,7 @@ export default function ScreenTransitionProvider({
         archiveState,
         setArchiveState,
         resetArchivePan,
+        registerBeforeNavigate,
       }}
     >
       {children}
@@ -591,7 +815,19 @@ export default function ScreenTransitionProvider({
         {announcement}
       </span>
 
-      {/* Siena-style vertical olive-charcoal shutter curtain */}
+      {/* Split-horizontal jaws curtain (used for Space / About transitions) */}
+      <div
+        ref={splitLeftRef}
+        aria-hidden="true"
+        className="transition-split-jaw transition-split-jaw-left"
+      />
+      <div
+        ref={splitRightRef}
+        aria-hidden="true"
+        className="transition-split-jaw transition-split-jaw-right"
+      />
+
+      {/* Vertical / diagonal / reverse shutter curtain (Gecko/Zen safe) */}
       <div
         ref={shutterRef}
         aria-hidden="true"
@@ -608,7 +844,7 @@ export default function ScreenTransitionProvider({
         </span>
       </div>
 
-      {/* Shared-element flying plate clone (transform + opacity only) */}
+      {/* Shared-element flying plate clone */}
       {flightState && (
         <div
           ref={plateRef}
@@ -642,12 +878,16 @@ interface TransitionLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   href: string;
   transitionLabel?: string;
   filterOverride?: FilterDiscipline;
+  explodeMode?: ExplodeMode;
+  curtainMode?: CurtainMode;
 }
 
 export function TransitionLink({
   href,
   transitionLabel,
   filterOverride,
+  explodeMode,
+  curtainMode,
   onClick,
   onMouseEnter,
   onFocus,
@@ -674,6 +914,8 @@ export function TransitionLink({
     navigate(href, {
       label: transitionLabel,
       filterOverride,
+      explodeMode,
+      curtainMode,
     });
   };
 

@@ -80,7 +80,7 @@ export default function WorkDetailClient({
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--paper)] text-[var(--olive-ink)]">
+    <div className="min-h-[100svh] bg-[var(--paper)] text-[var(--olive-ink)]">
       <FloatingNav theme="light" activeRoute="work" />
 
       <main id="main-content">

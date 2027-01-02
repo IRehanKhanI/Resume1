@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Check, Copy, ExternalLink } from "lucide-react";
 import type { Discipline, SiteProfile } from "@/lib/types";
 import FloatingNav from "./FloatingNav";
-import TopoContours from "./TopoContours";
 import { TransitionLink, useScreenTransition } from "./ScreenTransitionProvider";
 
 interface AboutClientProps {
@@ -56,8 +55,10 @@ export default function AboutClient({
   };
 
   return (
-    <div className="dark-surface relative min-h-[100dvh] overflow-x-clip bg-[var(--olive-ink)] text-[var(--bone)]">
-      <TopoContours variant="about" />
+    <div className="dark-surface relative min-h-[100svh] overflow-x-clip bg-[var(--stage-deep)] text-[var(--bone)]">
+      <div className="studio-backdrop" aria-hidden="true" />
+      <div className="studio-floor-grid" aria-hidden="true" />
+      <div className="studio-grain" aria-hidden="true" />
       <FloatingNav theme="dark" activeRoute="about" />
 
       <main

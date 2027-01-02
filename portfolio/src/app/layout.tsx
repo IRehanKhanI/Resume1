@@ -18,13 +18,37 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Rehan Khan: 3D, IoT, Web, and Field Notes",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://resume1-pi-mauve.vercel.app"
+  ),
+  title: "Rehan Khan: 3D Systems, Hardware, and Web Apps",
   description:
-    "Interactive portfolio by Rehan Khan featuring a 3D orbital entrance, a spatial contact-sheet archive, full-screen case studies, and hardware bench notes.",
+    "Interactive 3D portfolio by Rehan Khan featuring an exploded laptop hero, a spatial contact-sheet archive, case studies, and ESP32 bench notes.",
+  openGraph: {
+    type: "website",
+    title: "Rehan Khan: 3D Systems, Hardware, and Web Apps",
+    description:
+      "Interactive 3D portfolio featuring an exploded laptop hero, spatial archive, case studies, and hardware bench notes.",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Rehan Khan portfolio preview showing dark studio typography and disciplines",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Rehan Khan: 3D Systems, Hardware, and Web Apps",
+    description:
+      "Interactive 3D portfolio featuring an exploded laptop hero, spatial archive, case studies, and hardware bench notes.",
+    images: ["/og-image.png"],
+  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#171813",
+  themeColor: "#0c0d0a",
   width: "device-width",
   initialScale: 1,
 };
